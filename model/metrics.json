@@ -1,0 +1,19 @@
+{
+  "dataset_name": "cardiffnlp/tweet_eval",
+  "dataset_config": "sentiment",
+  "train_size": 45615,
+  "validation_size": 2000,
+  "final_train_size": 47615,
+  "test_size": 12284,
+  "tfidf_ngram_range": [
+    1,
+    1
+  ],
+  "tfidf_min_df": 2,
+  "tfidf_max_features": 30000,
+  "logreg_c": 2.0,
+  "test_accuracy": 0.5941,
+  "test_macro_precision": 0.5895,
+  "test_macro_recall": 0.5743,
+  "test_macro_f1": 0.5739
+}
