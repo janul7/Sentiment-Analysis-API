@@ -1,19 +1,30 @@
 {
-  "dataset_name": "cardiffnlp/tweet_eval",
-  "dataset_config": "sentiment",
-  "train_size": 45615,
-  "validation_size": 2000,
-  "final_train_size": 47615,
-  "test_size": 12284,
+  "dataset_name": "Yelp/yelp_review_full",
+  "label_mapping": {
+    "0_1_stars": "negative",
+    "3_stars": "neutral",
+    "4_5_stars": "positive"
+  },
+  "train_size": 650000,
+  "test_size": 50000,
   "tfidf_ngram_range": [
     1,
-    1
+    2
   ],
-  "tfidf_min_df": 2,
-  "tfidf_max_features": 30000,
-  "logreg_c": 2.0,
-  "test_accuracy": 0.5941,
-  "test_macro_precision": 0.5895,
-  "test_macro_recall": 0.5743,
-  "test_macro_f1": 0.5739
+  "tfidf_min_df": 5,
+  "tfidf_max_df": 0.98,
+  "tfidf_max_features": 60000,
+  "tfidf_sublinear_tf": true,
+  "logreg_c": 3.0,
+  "logreg_solver": "saga",
+  "logreg_max_iter": 2000,
+  "logreg_class_weight": "balanced",
+  "random_state": 42,
+  "test_accuracy": 0.7952,
+  "test_macro_precision": 0.7643,
+  "test_macro_recall": 0.7707,
+  "test_macro_f1": 0.7647,
+  "test_weighted_precision": 0.8128,
+  "test_weighted_recall": 0.7952,
+  "test_weighted_f1": 0.802
 }

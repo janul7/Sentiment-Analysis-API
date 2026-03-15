@@ -31,54 +31,55 @@ class SentimentService:
     @staticmethod
     def _clean_text(text: str) -> str:
         """Basic input validation and cleanup."""
-        if not isinstance(text, str):
-            raise ValueError("Text must be a string.")
-
         cleaned = text.strip()
         if not cleaned:
             raise ValueError("Text must not be empty or only whitespace.")
 
         return cleaned
 
+    def _transform(self, texts: list[str]):
+        """Run all pipeline steps except the final classifier."""
+        model = self._require_model()
+        return model[:-1].transform(texts)
+
+    def _classify(self, features) -> tuple:
+        """Get labels and probabilities from the final classifier."""
+        classifier = self._require_model()[-1]
+        return classifier.predict(features), classifier.predict_proba(features)
+
     def predict(self, text: str) -> dict[str, Any]:
         """Predict sentiment for a single text."""
-        model = self._require_model()
         cleaned_text = self._clean_text(text)
 
-        predicted_label = model.predict([cleaned_text])[0]
-        probabilities = model.predict_proba([cleaned_text])[0]
-        confidence = float(max(probabilities))
+        features = self._transform([cleaned_text])
+        labels, probabilities = self._classify(features)
 
         return {
             "text": cleaned_text,
-            "sentiment": str(predicted_label),
-            "confidence": round(confidence, 4),
+            "sentiment": str(labels[0]),
+            "confidence": round(float(probabilities[0].max()), 4),
         }
 
     def predict_batch(self, texts: list[str]) -> list[dict[str, Any]]:
         """
         Predict sentiment for multiple texts in one model call.
 
-        This is better than calling the model once per text because it reduces overhead
-        and is closer to how a real batch endpoint should behave.
+        Transforms once through the TF-IDF stage and reuses the result
+        for both prediction and probability extraction.
         """
-        model = self._require_model()
         cleaned_texts = [self._clean_text(text) for text in texts]
 
-        predicted_labels = model.predict(cleaned_texts)
-        probability_rows = model.predict_proba(cleaned_texts)
+        features = self._transform(cleaned_texts)
+        labels, probability_rows = self._classify(features)
 
-        results: list[dict[str, Any]] = []
-        for text, label, probs in zip(cleaned_texts, predicted_labels, probability_rows):
-            results.append(
-                {
-                    "text": text,
-                    "sentiment": str(label),
-                    "confidence": round(float(max(probs)), 4),
-                }
-            )
-
-        return results
+        return [
+            {
+                "text": text,
+                "sentiment": str(label),
+                "confidence": round(float(probs.max()), 4),
+            }
+            for text, label, probs in zip(cleaned_texts, labels, probability_rows)
+        ]
 
 
 sentiment_service = SentimentService()

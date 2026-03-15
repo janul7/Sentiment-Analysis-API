@@ -2,28 +2,9 @@
 
 A FastAPI service that predicts the sentiment of input text as `negative`, `neutral`, or `positive` and returns a confidence score.
 
-## Project Structure
-
-```text
-sentiment-analysis-api/
-├── app/
-│   ├── __init__.py
-│   ├── main.py
-│   ├── model.py
-│   └── schemas.py
-├── model/
-│   ├── model.joblib
-│   ├── metrics.json
-│   └── classification_report.txt
-├── train.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
 ## Python Version
 
-Python 3.10+
+Python 3.12.0
 
 ## Setup
 
@@ -32,7 +13,7 @@ Python 3.10+
 Windows PowerShell:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -76,8 +57,16 @@ The API will be available at:
 
 ### Health Check
 
+macOS/Linux:
+
 ```bash
 curl http://127.0.0.1:8000/health
+```
+
+Windows PowerShell:
+
+```powershell
+curl.exe http://127.0.0.1:8000/health
 ```
 
 Expected response:
@@ -88,10 +77,18 @@ Expected response:
 
 ### Single Prediction
 
+macOS/Linux:
+
 ```bash
-curl -X POST "http://127.0.0.1:8000/predict" \
+curl -X POST http://127.0.0.1:8000/predict \
   -H "Content-Type: application/json" \
-  -d "{\"text\": \"I absolutely love how fast the delivery was!\"}"
+  -d '{"text": "I absolutely love how fast the delivery was!"}'
+```
+
+Windows PowerShell:
+
+```powershell
+curl.exe --% -X POST "http://127.0.0.1:8000/predict" -H "Content-Type: application/json" -d "{\"text\":\"I absolutely love how fast the delivery was!\"}"
 ```
 
 Example response:
@@ -100,16 +97,24 @@ Example response:
 {
   "text": "I absolutely love how fast the delivery was!",
   "sentiment": "positive",
-  "confidence": 0.9732
+  "confidence": 0.803
 }
 ```
 
 ### Batch Prediction
 
+macOS/Linux:
+
 ```bash
-curl -X POST "http://127.0.0.1:8000/predict/batch" \
+curl -X POST http://127.0.0.1:8000/predict/batch \
   -H "Content-Type: application/json" \
-  -d "{\"texts\": [\"Amazing support.\", \"This was disappointing.\", \"The package arrived today.\"]}"
+  -d '{"texts": ["Amazing support.", "This was disappointing.", "The package arrived today."]}'
+```
+
+Windows PowerShell:
+
+```powershell
+curl.exe --% -X POST "http://127.0.0.1:8000/predict/batch" -H "Content-Type: application/json" -d "{\"texts\":[\"Amazing support.\",\"This was disappointing.\",\"The package arrived today.\"]}"
 ```
 
 Example response:
@@ -119,47 +124,30 @@ Example response:
   {
     "text": "Amazing support.",
     "sentiment": "positive",
-    "confidence": 0.9871
+    "confidence": 0.9991
   },
   {
     "text": "This was disappointing.",
     "sentiment": "negative",
-    "confidence": 0.9614
+    "confidence": 0.9643
   },
   {
     "text": "The package arrived today.",
     "sentiment": "neutral",
-    "confidence": 0.8425
+    "confidence": 0.641
   }
 ]
 ```
 
 ## Approach
 
-I chose a scikit-learn pipeline with TF-IDF features and Logistic Regression because it is fast, lightweight, explainable, and easy to deploy. I used the `cardiffnlp/tweet_eval` sentiment dataset because it already contains the three target labels needed for this API: negative, neutral, and positive. Keeping the vectorizer and classifier inside a single pipeline reduces serving mistakes because the same preprocessing used during training is reused during inference. With more time, I would tune hyperparameters on the validation split and evaluate the model on a customer-feedback-specific dataset to improve domain fit.
-
-## Evaluation
-
-The training script saves evaluation files to:
-
-- `model/metrics.json`
-- `model/classification_report.txt`
-
-Before submission, copy the actual values from `model/metrics.json` here:
-
-- Test Accuracy: `REPLACE_ME`
-- Test Macro Precision: `REPLACE_ME`
-- Test Macro Recall: `REPLACE_ME`
-- Test Macro F1: `REPLACE_ME`
+I built a sentiment classifier using a scikit-learn pipeline with TF-IDF features and Logistic Regression because it is lightweight, fast to train, interpretable, and easy to deploy in FastAPI. I first explored the TweetEval sentiment dataset, but its short and noisy tweet-style text was less suitable for this baseline model. I then used the Yelp Review Full dataset and mapped its 5-star labels into the required 3 sentiment classes: 1-2 as negative, 3 as neutral, and 4-5 as positive. I compared multiple TF-IDF and Logistic Regression variants and selected the best-performing configuration based on validation results. With more time, I would compare this baseline against a transformer-based model and evaluate it on a dataset closer to real customer feedback.
 
 ## Notes
 
 - Confidence is the highest class probability returned by the classifier.
 - The API returns HTTP 400 for invalid input such as empty text or an empty batch list.
-- The model must be trained before starting the API.
 
-## References
+### References
 
-- FastAPI documentation: https://fastapi.tiangolo.com/
-- scikit-learn documentation: https://scikit-learn.org/stable/
-- Dataset card: https://huggingface.co/datasets/cardiffnlp/tweet_eval
+Yelp Review Full dataset card: https://huggingface.co/datasets/Yelp/yelp_review_full
